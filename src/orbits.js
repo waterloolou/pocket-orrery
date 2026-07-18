@@ -18,12 +18,15 @@ function toRadians(deg) {
 // Recursively resolves a body's absolute {x, y} at a given tick by walking
 // up its parent chain. `bodiesById` is a Map/plain object of
 // { [id]: { parentId, radius, period } }.
-export function positionAt(bodiesById, bodyId, tick) {
+export function positionAt(bodiesById, bodyId, tick, _visited = new Set()) {
   const body = bodiesById[bodyId];
   if (!body) throw new Error(`positionAt: unknown body id "${bodyId}"`);
   if (body.parentId == null) return { x: 0, y: 0 };
+  if (_visited.has(bodyId)) {
+    throw new Error(`positionAt: circular parentId chain detected at "${bodyId}"`);
+  }
 
-  const parentPos = positionAt(bodiesById, body.parentId, tick);
+  const parentPos = positionAt(bodiesById, body.parentId, tick, new Set(_visited).add(bodyId));
   const angle = toRadians(angleAt(body.period, tick));
   return {
     x: parentPos.x + body.radius * Math.cos(angle),

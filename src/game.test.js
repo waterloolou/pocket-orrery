@@ -80,6 +80,37 @@ check("no level is solved by its own defaults — the player must actually chang
   }
 });
 
+check("no multi-body level is solved by a blind uniform-index heuristic (always-first, always-last, always-second option)", () => {
+  // A player who never reasons about the *cross-body* geometry, and just
+  // picks the same relative menu slot for every dial, should not be able to
+  // clear a level. Only meaningful with 2+ tunable bodies — with a single
+  // dial there's no cross-body coordination to blindly ignore, just a plain
+  // guess, which single-dial levels are already designed to allow sometimes.
+  for (let i = 0; i < LEVELS.length; i++) {
+    const level = LEVELS[i];
+    const tunable = level.bodies.filter((b) => b.periodOptions);
+    if (tunable.length < 2) continue;
+    const heuristics = { first: 0, last: -1, second: 1 };
+    for (const [name, indexOffset] of Object.entries(heuristics)) {
+      let state = createGameState(i);
+      let skip = false;
+      for (const body of tunable) {
+        const options = body.periodOptions;
+        const index = indexOffset === -1 ? options.length - 1 : indexOffset;
+        if (index >= options.length) { skip = true; break; }
+        state = setPeriod(state, body.id, options[index]);
+      }
+      if (skip) continue;
+      const result = runSimulation(state);
+      assert.notEqual(
+        result.status,
+        "won",
+        `level ${i + 1} ("${level.name}") is solved by the "${name}" blind heuristic (same menu slot for every dial)`
+      );
+    }
+  }
+});
+
 check("every level ships at least one solvable period combination (brute-forced from its own menus)", () => {
   for (let i = 0; i < LEVELS.length; i++) {
     const level = LEVELS[i];
