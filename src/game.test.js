@@ -80,83 +80,93 @@ check("no level is solved by its own defaults — the player must actually chang
   }
 });
 
-check("no multi-body level is solved by a blind uniform-index heuristic (always-first, always-last, always-second option)", () => {
-  // A player who never reasons about the *cross-body* geometry, and just
-  // picks the same relative menu slot for every dial, should not be able to
-  // clear a level. Only meaningful with 2+ tunable bodies — with a single
-  // dial there's no cross-body coordination to blindly ignore, just a plain
-  // guess, which single-dial levels are already designed to allow sometimes.
+// Comprehensive guard against blind, non-reasoning strategies. Three rounds
+// of review kept finding a NEW way to "solve" a level without any real
+// cross-body geometric reasoning — index diagonals, value ranks, divisor-of-
+// tick filters, all-dials-equal — so this consolidates every pattern found
+// (plus a fully general check) into one place instead of the piecemeal
+// per-heuristic tests that kept missing the next one.
+function bruteForceWinners(levelIndex) {
+  const level = LEVELS[levelIndex];
+  const tunable = level.bodies.filter((b) => b.periodOptions);
+  const ids = tunable.map((b) => b.id);
+  const winners = [];
+  function go(index, picks) {
+    if (index === tunable.length) {
+      let state = createGameState(levelIndex);
+      for (const id of ids) state = setPeriod(state, id, picks[id]);
+      if (runSimulation(state).status === "won") winners.push({ ...picks });
+      return;
+    }
+    const body = tunable[index];
+    for (const period of body.periodOptions) {
+      go(index + 1, { ...picks, [body.id]: period });
+    }
+  }
+  go(0, {});
+  return { ids, tunable, winners };
+}
+
+check("no multi-body level is solved by any blind uniform-index heuristic (any single index picked for every dial)", () => {
   for (let i = 0; i < LEVELS.length; i++) {
-    const level = LEVELS[i];
-    const tunable = level.bodies.filter((b) => b.periodOptions);
+    const { ids, tunable, winners } = bruteForceWinners(i);
     if (tunable.length < 2) continue;
-    const heuristics = { first: 0, last: -1, second: 1 };
-    for (const [name, indexOffset] of Object.entries(heuristics)) {
-      let state = createGameState(i);
-      let skip = false;
-      for (const body of tunable) {
-        const options = body.periodOptions;
-        const index = indexOffset === -1 ? options.length - 1 : indexOffset;
-        if (index >= options.length) { skip = true; break; }
-        state = setPeriod(state, body.id, options[index]);
-      }
-      if (skip) continue;
-      const result = runSimulation(state);
-      assert.notEqual(
-        result.status,
-        "won",
-        `level ${i + 1} ("${level.name}") is solved by the "${name}" blind heuristic (same menu slot for every dial)`
-      );
+    const minLen = Math.min(...tunable.map((b) => b.periodOptions.length));
+    for (let index = 0; index < minLen; index++) {
+      const combo = {};
+      for (const body of tunable) combo[body.id] = body.periodOptions[index];
+      const hit = winners.some((w) => ids.every((id) => w[id] === combo[id]));
+      assert.equal(hit, false, `level ${i + 1} ("${LEVELS[i].name}") is solved by picking index ${index} for every dial`);
     }
   }
 });
 
-check("no multi-body level is solved by a blind uniform-VALUE heuristic (always the numerically smallest/largest period, regardless of menu order)", () => {
-  // A distinct blind strategy from the index-based one above: a player
-  // reading the displayed numbers (not menu position) and always dialing to
-  // the smallest or largest visible number for every body. Menu order
-  // shouldn't matter to this check, only the numeric values themselves.
+check("no multi-body level is solved by any blind uniform-value-rank heuristic (Nth-smallest for every dial) or by setting every dial to the same number", () => {
   for (let i = 0; i < LEVELS.length; i++) {
-    const level = LEVELS[i];
-    const tunable = level.bodies.filter((b) => b.periodOptions);
+    const { ids, tunable, winners } = bruteForceWinners(i);
     if (tunable.length < 2) continue;
-    for (const pick of ["smallest", "largest"]) {
-      let state = createGameState(i);
-      for (const body of tunable) {
-        const sorted = [...body.periodOptions].sort((a, b) => a - b);
-        const value = pick === "smallest" ? sorted[0] : sorted[sorted.length - 1];
-        state = setPeriod(state, body.id, value);
-      }
-      const result = runSimulation(state);
-      assert.notEqual(
-        result.status,
-        "won",
-        `level ${i + 1} ("${level.name}") is solved by always picking the ${pick} numeric period for every dial`
-      );
+    const sorted = {};
+    for (const body of tunable) sorted[body.id] = [...body.periodOptions].sort((a, b) => a - b);
+    const minLen = Math.min(...tunable.map((b) => b.periodOptions.length));
+    for (let rank = 0; rank < minLen; rank++) {
+      const combo = {};
+      for (const body of tunable) combo[body.id] = sorted[body.id][rank];
+      const hit = winners.some((w) => ids.every((id) => w[id] === combo[id]));
+      assert.equal(hit, false, `level ${i + 1} ("${LEVELS[i].name}") is solved by picking value-rank ${rank} for every dial`);
     }
+    const allEqualHit = winners.some((w) => ids.every((id) => w[id] === w[ids[0]]));
+    assert.equal(allEqualHit, false, `level ${i + 1} ("${LEVELS[i].name}") is solved by setting every dial to the same number`);
+  }
+});
+
+check("no multi-body level's solution is fully explained by independent per-body filters (cross-body reasoning is genuinely required)", () => {
+  // The fully general check: if the winning set equals the cartesian
+  // product of each body's own independently-appearing winning values, the
+  // level is solvable one dial at a time with zero regard for how bodies
+  // relate to each other -- whatever the per-body rule happens to be
+  // (divisibility, parity, anything). Subsumes the "divides the tick"
+  // exploit and any other independent-per-body rule, known or not.
+  for (let i = 0; i < LEVELS.length; i++) {
+    const { ids, tunable, winners } = bruteForceWinners(i);
+    // A single unique global solution is trivially "decomposable" (1 = 1x1)
+    // without that meaning anything about ease of discovery -- this check
+    // only means something when there are 2+ winners to compare pairings.
+    if (tunable.length < 2 || winners.length < 2) continue;
+    const observedPerBody = {};
+    for (const id of ids) observedPerBody[id] = new Set(winners.map((w) => w[id]));
+    const productSize = ids.reduce((acc, id) => acc * observedPerBody[id].size, 1);
+    assert.notEqual(
+      productSize,
+      winners.length,
+      `level ${i + 1} ("${LEVELS[i].name}") is fully decomposable into independent per-body filters -- no cross-body reasoning needed`
+    );
   }
 });
 
 check("every level ships at least one solvable period combination (brute-forced from its own menus)", () => {
   for (let i = 0; i < LEVELS.length; i++) {
-    const level = LEVELS[i];
-    const tunable = level.bodies.filter((b) => b.periodOptions);
-
-    function tryCombos(index, state) {
-      if (index === tunable.length) {
-        const result = runSimulation(state);
-        return result.status === "won";
-      }
-      const body = tunable[index];
-      for (const period of body.periodOptions) {
-        const next = setPeriod(state, body.id, period);
-        if (tryCombos(index + 1, next)) return true;
-      }
-      return false;
-    }
-
-    const solvable = tryCombos(0, createGameState(i));
-    assert.ok(solvable, `level ${i + 1} ("${level.name}") has no solvable period combination in its own menus`);
+    const { winners } = bruteForceWinners(i);
+    assert.ok(winners.length > 0, `level ${i + 1} ("${LEVELS[i].name}") has no solvable period combination in its own menus`);
   }
 });
 

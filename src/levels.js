@@ -35,29 +35,29 @@ export const LEVELS = [
     id: 3,
     name: "Eclipse",
     intro:
-      "Glint circles Cobalt, which circles the sun. Tune both periods so that, as seen from Cobalt at tick 9, Glint swings directly in front of the sun — an eclipse.",
+      "Glint circles Cobalt, which circles the sun. Tune both periods so that, as seen from Cobalt at tick 10, Glint swings directly in front of the sun — an eclipse.",
     bodies: [
       { id: "sun", name: "Sol", parentId: null, radius: 0, color: "#facc15" },
-      { id: "cobalt", name: "Cobalt", parentId: "sun", radius: 80, color: "#60a5fa", periodOptions: [8, 4, 6, 12] },
-      { id: "glint", name: "Glint", parentId: "cobalt", radius: 20, color: "#e5e7eb", periodOptions: [6, 2, 3, 4, 8] },
+      { id: "cobalt", name: "Cobalt", parentId: "sun", radius: 80, color: "#60a5fa", periodOptions: [5, 6, 9, 12] },
+      { id: "glint", name: "Glint", parentId: "cobalt", radius: 20, color: "#e5e7eb", periodOptions: [2, 3, 4, 7, 8] },
     ],
     searchMode: "exact",
-    tick: 9,
+    tick: 10,
     constraints: [{ mode: "conjunction", observer: "cobalt", targets: ["sun", "glint"], toleranceDeg: 6 }],
   },
   {
     id: 4,
     name: "Triple Alignment",
     intro:
-      "At tick 18, Ember and Umbra must be in conjunction with each other as seen from the sun, at the very same moment Ash sits in full opposition across Ember — two alignments, one instant.",
+      "At tick 21, Ember and Umbra must be in conjunction with each other as seen from the sun, at the very same moment Ash sits in full opposition across Ember — two alignments, one instant.",
     bodies: [
       { id: "sun", name: "Sol", parentId: null, radius: 0, color: "#facc15" },
-      { id: "ember", name: "Ember", parentId: "sun", radius: 70, color: "#fb7185", periodOptions: [4, 6, 8, 9] },
-      { id: "umbra", name: "Umbra", parentId: "sun", radius: 110, color: "#a78bfa", periodOptions: [10, 14, 18, 20] },
-      { id: "ash", name: "Ash", parentId: "ember", radius: 18, color: "#e5e7eb", periodOptions: [3, 2, 5] },
+      { id: "ember", name: "Ember", parentId: "sun", radius: 70, color: "#fb7185", periodOptions: [7, 14, 13, 4] },
+      { id: "umbra", name: "Umbra", parentId: "sun", radius: 110, color: "#a78bfa", periodOptions: [6, 10, 17, 21] },
+      { id: "ash", name: "Ash", parentId: "ember", radius: 18, color: "#e5e7eb", periodOptions: [3, 2, 4] },
     ],
     searchMode: "exact",
-    tick: 18,
+    tick: 21,
     constraints: [
       { mode: "conjunction", observer: "sun", targets: ["ember", "umbra"], toleranceDeg: 6 },
       { mode: "opposition", observer: "ember", targets: ["sun", "ash"], toleranceDeg: 6 },
