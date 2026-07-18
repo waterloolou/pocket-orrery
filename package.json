@@ -1,0 +1,11 @@
+{
+  "name": "pocket-orrery",
+  "version": "0.1.0",
+  "description": "A clockwork orbital-mechanics puzzle game.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node src/orbits.test.js && node src/game.test.js"
+  }
+}

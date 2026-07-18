@@ -1,0 +1,266 @@
+:root {
+  --bg: #f6f5fb;
+  --panel: #ffffff;
+  --text: #1f2430;
+  --muted: #6b7280;
+  --accent: #7c3aed;
+  --accent-soft: #ede9fe;
+  --accent-button: #7c3aed;
+  --accent-button-text: #ffffff;
+  --border: #e5e7eb;
+  --good: #16a34a;
+  --good-text: #15803d;
+  --info: #2563eb;
+  --info-text: #1d4ed8;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14121c;
+    --panel: #1e1b2a;
+    --text: #ece9f5;
+    --muted: #a5a1b8;
+    --accent: #a78bfa;
+    --accent-soft: #2c2440;
+    --accent-button: #7c3aed;
+    --accent-button-text: #ffffff;
+    --border: #322c45;
+    --good: #4ade80;
+    --good-text: #4ade80;
+    --info: #60a5fa;
+    --info-text: #93c5fd;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+#app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.app-header h1 {
+  font-size: 2.2rem;
+  margin: 0 0 4px;
+  color: var(--accent);
+}
+
+.tagline {
+  color: var(--muted);
+  margin: 0;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.level-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.level-heading h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.hud {
+  display: flex;
+  gap: 16px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.hud strong {
+  color: var(--text);
+}
+
+.intro-text {
+  color: var(--muted);
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+
+.progress-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.progress-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.progress-dots span.done {
+  background: var(--accent);
+}
+
+.progress-dots span.current {
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+}
+
+.orrery-panel {
+  display: flex;
+  justify-content: center;
+}
+
+.orrery-stage {
+  width: 100%;
+  max-width: 360px;
+}
+
+.orrery-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.body-label {
+  font-family: inherit;
+}
+
+.period-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.period-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.body-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.body-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.stepper-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepper-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.period-value {
+  min-width: 28px;
+  text-align: center;
+  font-family: "Cascadia Code", "Consolas", monospace;
+  font-weight: 600;
+}
+
+.actions-row {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0 4px;
+}
+
+button.primary {
+  background: var(--accent-button);
+  color: var(--accent-button-text);
+  border: none;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+button.primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+button.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  padding: 10px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.banner {
+  text-align: center;
+  border-radius: 16px;
+  padding: 24px 20px;
+  margin-bottom: 20px;
+}
+
+.banner.won {
+  background: color-mix(in srgb, var(--good) 15%, transparent);
+  border: 1px solid var(--good);
+}
+
+.banner.missed {
+  background: color-mix(in srgb, var(--info) 12%, transparent);
+  border: 1px solid var(--info);
+}
+
+.banner h2 {
+  margin: 0 0 8px;
+}
