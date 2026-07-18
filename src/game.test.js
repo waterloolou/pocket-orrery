@@ -111,6 +111,32 @@ check("no multi-body level is solved by a blind uniform-index heuristic (always-
   }
 });
 
+check("no multi-body level is solved by a blind uniform-VALUE heuristic (always the numerically smallest/largest period, regardless of menu order)", () => {
+  // A distinct blind strategy from the index-based one above: a player
+  // reading the displayed numbers (not menu position) and always dialing to
+  // the smallest or largest visible number for every body. Menu order
+  // shouldn't matter to this check, only the numeric values themselves.
+  for (let i = 0; i < LEVELS.length; i++) {
+    const level = LEVELS[i];
+    const tunable = level.bodies.filter((b) => b.periodOptions);
+    if (tunable.length < 2) continue;
+    for (const pick of ["smallest", "largest"]) {
+      let state = createGameState(i);
+      for (const body of tunable) {
+        const sorted = [...body.periodOptions].sort((a, b) => a - b);
+        const value = pick === "smallest" ? sorted[0] : sorted[sorted.length - 1];
+        state = setPeriod(state, body.id, value);
+      }
+      const result = runSimulation(state);
+      assert.notEqual(
+        result.status,
+        "won",
+        `level ${i + 1} ("${level.name}") is solved by always picking the ${pick} numeric period for every dial`
+      );
+    }
+  }
+});
+
 check("every level ships at least one solvable period combination (brute-forced from its own menus)", () => {
   for (let i = 0; i < LEVELS.length; i++) {
     const level = LEVELS[i];

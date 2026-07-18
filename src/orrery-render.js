@@ -44,7 +44,7 @@ export function renderOrreryDiagram(level, bodiesById, tick) {
       const extra = labelOffset.get(b.id) ?? 0;
       return `
         <g transform="translate(${b.pos.x.toFixed(2)}, ${b.pos.y.toFixed(2)})">
-          <circle r="${r}" fill="${b.color}" stroke="var(--border, #999)" stroke-width="1.5" />
+          <circle r="${r}" fill="${b.color}" stroke="#6b7280" stroke-width="1.5" />
           <text y="${r + 12 + extra}" text-anchor="middle" font-size="9" fill="currentColor" class="body-label">${b.name}</text>
         </g>
       `;

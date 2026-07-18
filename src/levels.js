@@ -35,14 +35,14 @@ export const LEVELS = [
     id: 3,
     name: "Eclipse",
     intro:
-      "Glint circles Cobalt, which circles the sun. Tune both periods so that, as seen from Cobalt at tick 10, Glint swings directly in front of the sun — an eclipse.",
+      "Glint circles Cobalt, which circles the sun. Tune both periods so that, as seen from Cobalt at tick 9, Glint swings directly in front of the sun — an eclipse.",
     bodies: [
       { id: "sun", name: "Sol", parentId: null, radius: 0, color: "#facc15" },
-      { id: "cobalt", name: "Cobalt", parentId: "sun", radius: 80, color: "#60a5fa", periodOptions: [4, 6, 8, 12] },
-      { id: "glint", name: "Glint", parentId: "cobalt", radius: 20, color: "#e5e7eb", periodOptions: [4, 2, 3, 6, 8] },
+      { id: "cobalt", name: "Cobalt", parentId: "sun", radius: 80, color: "#60a5fa", periodOptions: [8, 4, 6, 12] },
+      { id: "glint", name: "Glint", parentId: "cobalt", radius: 20, color: "#e5e7eb", periodOptions: [6, 2, 3, 4, 8] },
     ],
     searchMode: "exact",
-    tick: 10,
+    tick: 9,
     constraints: [{ mode: "conjunction", observer: "cobalt", targets: ["sun", "glint"], toleranceDeg: 6 }],
   },
   {

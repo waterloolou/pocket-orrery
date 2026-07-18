@@ -26,7 +26,6 @@ export function createGameState(levelIndex = 0) {
 }
 
 export function setPeriod(state, bodyId, period) {
-  if (state.status === "running") return state;
   const body = state.level.bodies.find((b) => b.id === bodyId);
   if (!body || !body.periodOptions || !body.periodOptions.includes(period)) return state;
   return {
